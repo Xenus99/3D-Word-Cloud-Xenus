@@ -2,8 +2,9 @@
   font-family: Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color: #111;
-  background: #f5f5f5;
+  color: #111827;
+  background:
+    radial-gradient(circle at top, #ffffff 0%, #eef4ff 35%, #dbe7ff 100%);
 }
 
 * {
@@ -21,14 +22,80 @@ body {
   min-height: 100vh;
 }
 
-main {
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.app {
+  min-height: 100vh;
   padding: 48px 24px;
 }
 
-h1 {
-  margin: 0 0 12px;
+.app__header {
+  max-width: 720px;
+  margin: 0 auto 32px;
 }
 
-p {
+.app__eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #3156d3;
+}
+
+.app__title {
+  margin: 0 0 12px;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1;
+}
+
+.app__subtitle {
   margin: 0;
+  max-width: 56ch;
+  color: #4b5563;
+}
+
+.scene-placeholder {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.scene-placeholder__card {
+  min-height: 480px;
+  border: 1px solid rgba(49, 86, 211, 0.15);
+  border-radius: 24px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 20px 60px rgba(37, 56, 88, 0.12);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.scene-placeholder__label {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #e0eaff;
+  color: #2443ad;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.scene-placeholder__text {
+  margin: 0;
+  max-width: 36ch;
+  color: #4b5563;
+  font-size: 1rem;
 }
