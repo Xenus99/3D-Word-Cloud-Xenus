@@ -1,23 +1,79 @@
-import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { OrbitControls, Text } from "@react-three/drei";
 import { useRef } from "react";
-import type { Mesh } from "three";
+import type { Group } from "three";
+import { WORDS } from "../data/words";
 
-function SpinningBox() {
-  const meshRef = useRef<Mesh>(null);
+type WordItemProps = {
+  text: string;
+  position: [number, number, number];
+  color: string;
+  fontSize: number;
+};
 
-  useFrame((_, delta) => {
-    if (!meshRef.current) return;
+function WordItem({ text, position, color, fontSize }: WordItemProps) {
+  const textRef = useRef<any>(null);
+  const { camera } = useThree();
 
-    meshRef.current.rotation.x += delta * 0.5;
-    meshRef.current.rotation.y += delta * 0.8;
+  useFrame(() => {
+    if (!textRef.current) return;
+    textRef.current.quaternion.copy(camera.quaternion);
   });
 
   return (
-    <mesh ref={meshRef}>
-      <boxGeometry args={[1.6, 1.6, 1.6]} />
-      <meshStandardMaterial color="#3156d3" metalness={0.2} roughness={0.35} />
-    </mesh>
+    <Text
+      ref={textRef}
+      position={position}
+      fontSize={fontSize}
+      color={color}
+      anchorX="center"
+      anchorY="middle"
+    >
+      {text}
+    </Text>
+  );
+}
+
+function buildSpherePositions(count: number, radius: number) {
+  return Array.from({ length: count }, (_, index) => {
+    const phi = Math.acos(1 - (2 * (index + 0.5)) / count);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * (index + 0.5);
+
+    const x = radius * Math.sin(phi) * Math.cos(theta);
+    const y = radius * Math.cos(phi);
+    const z = radius * Math.sin(phi) * Math.sin(theta);
+
+    return [x, y, z] as [number, number, number];
+  });
+}
+
+function WordCloud() {
+  const groupRef = useRef<Group>(null);
+  const positions = buildSpherePositions(WORDS.length, 2.25);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+
+    groupRef.current.rotation.y += delta * 0.18;
+    groupRef.current.rotation.x += delta * 0.04;
+  });
+
+  return (
+    <group ref={groupRef}>
+      {WORDS.map((word, index) => {
+        const fontSize = 0.18 + word.weight * 0.012;
+
+        return (
+          <WordItem
+            key={word.text}
+            text={word.text}
+            position={positions[index]}
+            color={word.color ?? "#1f2937"}
+            fontSize={fontSize}
+          />
+        );
+      })}
+    </group>
   );
 }
 
@@ -25,12 +81,11 @@ export default function SceneCanvas() {
   return (
     <section className="scene-shell">
       <div className="scene-shell__frame">
-        <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
+        <Canvas camera={{ position: [0, 0, 7], fov: 50 }}>
           <color attach="background" args={["#f7f9ff"]} />
-          <ambientLight intensity={0.7} />
-          <directionalLight position={[3, 4, 5]} intensity={1.2} />
-          <directionalLight position={[-3, -2, -4]} intensity={0.5} />
-          <SpinningBox />
+          <ambientLight intensity={1} />
+          <directionalLight position={[4, 5, 6]} intensity={1.4} />
+          <WordCloud />
           <OrbitControls enableDamping />
         </Canvas>
       </div>
