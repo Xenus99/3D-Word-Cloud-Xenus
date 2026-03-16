@@ -1,4 +1,4 @@
-import ScenePlaceholder from "./components/ScenePlaceholder";
+import SceneCanvas from "./components/SceneCanvas";
 
 export default function App() {
   return (
@@ -7,11 +7,11 @@ export default function App() {
         <p className="app__eyebrow">Setup</p>
         <h1 className="app__title">3D Word Cloud</h1>
         <p className="app__subtitle">
-          React project is ready. Next we will add the 3D scene.
+          The React project is ready. This is the first live 3D scene.
         </p>
       </header>
 
-      <ScenePlaceholder />
+      <SceneCanvas />
     </main>
   );
 }

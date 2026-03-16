@@ -22,6 +22,10 @@ body {
   min-height: 100vh;
 }
 
+canvas {
+  display: block;
+}
+
 button,
 input,
 textarea,
@@ -60,42 +64,17 @@ select {
   color: #4b5563;
 }
 
-.scene-placeholder {
+.scene-shell {
   max-width: 1100px;
   margin: 0 auto;
 }
 
-.scene-placeholder__card {
-  min-height: 480px;
+.scene-shell__frame {
+  height: 560px;
+  overflow: hidden;
   border: 1px solid rgba(49, 86, 211, 0.15);
   border-radius: 24px;
-  padding: 24px;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.72);
   box-shadow: 0 20px 60px rgba(37, 56, 88, 0.12);
   backdrop-filter: blur(10px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.scene-placeholder__label {
-  display: inline-block;
-  margin-bottom: 12px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: #e0eaff;
-  color: #2443ad;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.scene-placeholder__text {
-  margin: 0;
-  max-width: 36ch;
-  color: #4b5563;
-  font-size: 1rem;
 }
