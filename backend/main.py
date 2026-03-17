@@ -27,23 +27,10 @@ class AnalyzeRequest(BaseModel):
 class WordItem(BaseModel):
     text: str
     weight: int
-    color: str | None = None
 
 
 class AnalyzeResponse(BaseModel):
     words: list[WordItem]
-
-
-COLOR_PALETTE = [
-    "#3156d3",
-    "#1d4ed8",
-    "#0f766e",
-    "#d97706",
-    "#7c3aed",
-    "#dc2626",
-    "#059669",
-    "#0891b2",
-]
 
 EXTRA_STOP_WORDS = {
     "said",
@@ -139,7 +126,6 @@ def extract_keywords(text: str, limit: int = 30) -> list[dict[str, int | str]]:
             {
                 "text": word.capitalize(),
                 "weight": normalized_weight,
-                "color": COLOR_PALETTE[index % len(COLOR_PALETTE)],
             }
         )
 

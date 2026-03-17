@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
 import "./App.css";
 import SceneCanvas from "./components/SceneCanvas";
-import { SAMPLE_URLS } from "./data/SampleUrls";
+import { SAMPLE_URLS } from "./data/sampleUrls";
 import { analyzeArticle } from "./lib/api";
 import type { WordDatum } from "./types/word";
 
 type AnalyzeState = "idle" | "loading" | "success" | "error";
 
 const SAMPLE_SOURCES = [
-  { label: "BBC", shortLabel: "BBC" },
-  { label: "LA Times", shortLabel: "LA" },
-  { label: "The Guardian", shortLabel: "G" },
+  { label: "BBC" },
+  { label: "LA Times" },
+  { label: "The Guardian" },
 ];
 
 export default function App() {
@@ -119,82 +119,6 @@ export default function App() {
           </form>
         </div>
       </header>
-
-      {/* <section className="controls">
-        <div className="panel">
-          <div className="panel__section">
-            <h2 className="panel__title">Analyze Article</h2>
-
-            <form className="analyze-form" onSubmit={handleAnalyze}>
-              <label className="field">
-                <span className="field__label">Article URL</span>
-                <input
-                  className="field__input"
-                  type="url"
-                  placeholder="https://example.com/article"
-                  value={url}
-                  onChange={(event) => setUrl(event.target.value)}
-                />
-              </label>
-
-              <button
-                className="button"
-                type="submit"
-                disabled={status === "loading"}
-              >
-                {status === "loading" ? "Analyzing..." : "Analyze"}
-              </button>
-            </form>
-          </div>
-
-          <div className="panel__section">
-            <h2 className="panel__title">Sample URLs</h2>
-
-            <div className="sample-list">
-              {SAMPLE_URLS.map((sampleUrl) => (
-                <button
-                  key={sampleUrl}
-                  type="button"
-                  className="sample-chip"
-                  onClick={() => setUrl(sampleUrl)}
-                >
-                  {sampleUrl}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="panel__section">
-            <h2 className="panel__title">Status</h2>
-            <div className={`status-card status-card--${status}`} aria-live="polite">
-              {helperText}
-            </div>
-          </div>
-
-          <div className="panel__section">
-            <h2 className="panel__title">Results</h2>
-
-            <div className="results-list">
-              {words.length === 0 ? (
-                <p className="results-empty">No analyzed words yet.</p>
-              ) : (
-                words.map((word) => (
-                  <article className="result-card" key={word.text}>
-                    <span
-                      className="result-card__swatch"
-                      style={{ backgroundColor: word.color ?? "#3156d3" }}
-                    />
-                    <div>
-                      <h3 className="result-card__text">{word.text}</h3>
-                      <p className="result-card__meta">Weight: {word.weight}</p>
-                    </div>
-                  </article>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      </section> */}
 
       <section className="canvas-panel">
         <SceneCanvas words={words} />
