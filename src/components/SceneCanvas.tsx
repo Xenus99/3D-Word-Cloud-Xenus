@@ -1,8 +1,9 @@
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
-import { useMemo, useRef, useState } from "react";
-import type { Group, Mesh } from "three";
+import { Suspense, useMemo, useRef, useState } from "react";
+import type { Group, Mesh, Texture } from "three";
 import * as THREE from "three";
+import { TextureLoader } from "three";
 import type { WordDatum } from "../types/word";
 import "../scene.css";
 
@@ -22,6 +23,8 @@ const WORD_GAP = 20;
 const SUN_OFFSET = 34;
 const CAMERA_SUN_OFFSET = 12;
 const WHEEL_SENSITIVITY = 0.0007;
+const DISPLAY_FONT_URL =
+  "https://cdn.jsdelivr.net/npm/@fontsource/baloo-2@5.0.20/files/baloo-2-latin-700-normal.woff";
 
 function buildRoadWords(words: WordDatum[]): RoadWord[] {
   const sorted = [...words].sort((a, b) => b.weight - a.weight);
@@ -61,18 +64,24 @@ function CameraFacingWord({
   });
 
   return (
-    <Text
-      ref={textRef}
-      position={position}
-      fontSize={fontSize}
-      color={color}
-      anchorX="center"
-      anchorY="middle"
-      outlineWidth={0.02}
-      outlineColor="#111827"
-    >
-      {text}
-    </Text>
+    <group ref={textRef} position={position}>
+      <Text
+        position={[0, 0, 0]}
+        font={DISPLAY_FONT_URL}
+        fontSize={fontSize}
+        color={color}
+        anchorX="center"
+        anchorY="middle"
+        fillOpacity={1}
+        outlineWidth={0.018}
+        outlineBlur={0.012}
+        outlineColor="rgba(255,245,230,0.82)"
+        strokeWidth={0.009}
+        strokeColor="#fff7ed"
+      >
+        {text}
+      </Text>
+    </group>
   );
 }
 
@@ -136,6 +145,16 @@ function Road({
         <meshStandardMaterial color="#355e3b" />
       </mesh>
 
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-5.25, 0.01, roadCenterZ]}>
+        <planeGeometry args={[0.9, roadLength]} />
+        <meshStandardMaterial color="#d6d3d1" />
+      </mesh>
+
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[5.25, 0.01, roadCenterZ]}>
+        <planeGeometry args={[0.9, roadLength]} />
+        <meshStandardMaterial color="#d6d3d1" />
+      </mesh>
+
       {words.map((word, index) => {
         const fontSize = 0.42 + word.weight * 0.02;
 
@@ -171,10 +190,10 @@ function CameraRig({
       );
       state.camera.position.y = THREE.MathUtils.lerp(
         state.camera.position.y,
-        1.4,
+        1.15,
         0.08
       );
-      state.camera.lookAt(0, 1.2, -20);
+      state.camera.lookAt(0, 0.95, -20);
       return;
     }
 
@@ -206,10 +225,10 @@ function CameraRig({
     );
     state.camera.position.y = THREE.MathUtils.lerp(
       state.camera.position.y,
-      1.45,
+      1.18,
       0.08
     );
-    state.camera.lookAt(0, 1.3, state.camera.position.z - 16);
+    state.camera.lookAt(0, 1.0, state.camera.position.z - 16);
   });
 
   return null;
@@ -222,6 +241,85 @@ function Sunset({ sunZ }: { sunZ: number }) {
         <sphereGeometry args={[4.5, 32, 32]} />
         <meshBasicMaterial color="#ffb347" />
       </mesh>
+    </group>
+  );
+}
+
+function SunsetBackdrop() {
+  const texture = useLoader(TextureLoader, "/sunset.png");
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  return <primitive attach="background" object={texture as Texture} />;
+}
+
+function Clouds({ sunZ }: { sunZ: number }) {
+  const cloudBanks = useMemo(
+    () => [
+      {
+        x: -8,
+        y: 8.8,
+        z: sunZ + 22,
+        scale: 1.15,
+        puffs: [
+          [-1.8, 0.2, 0, 1.4],
+          [-0.7, 0.55, 0.25, 1.75],
+          [0.75, 0.35, -0.1, 1.6],
+          [1.95, 0.05, 0.1, 1.2],
+        ],
+      },
+      {
+        x: 7.5,
+        y: 9.4,
+        z: sunZ + 12,
+        scale: 0.95,
+        puffs: [
+          [-1.5, 0.15, 0.2, 1.2],
+          [-0.3, 0.5, 0, 1.55],
+          [1.0, 0.28, -0.15, 1.45],
+          [2.0, 0.0, 0.1, 1.05],
+        ],
+      },
+      {
+        x: -2.2,
+        y: 10.6,
+        z: sunZ - 6,
+        scale: 0.72,
+        puffs: [
+          [-1.2, 0.05, 0, 1.0],
+          [-0.1, 0.4, 0.15, 1.3],
+          [1.0, 0.18, -0.05, 1.15],
+        ],
+      },
+    ],
+    [sunZ]
+  );
+
+  return (
+    <group>
+      {cloudBanks.map((cloud, cloudIndex) => (
+        <group
+          key={`cloud-${cloudIndex}`}
+          position={[cloud.x, cloud.y, cloud.z]}
+          scale={cloud.scale}
+        >
+          {cloud.puffs.map(([x, y, z, radius], puffIndex) => (
+            <mesh
+              key={`cloud-${cloudIndex}-puff-${puffIndex}`}
+              position={[x, y, z]}
+            >
+              <sphereGeometry args={[radius, 20, 20]} />
+              <meshStandardMaterial
+                color="#fff7ed"
+                transparent
+                opacity={0.9}
+                roughness={0.95}
+                metalness={0}
+              />
+            </mesh>
+          ))}
+        </group>
+      ))}
     </group>
   );
 }
@@ -251,7 +349,9 @@ export default function SceneCanvas({ words }: SceneCanvasProps) {
     <section className="scene-shell">
       <div className="scene-shell__frame" onWheel={handleWheel}>
         <Canvas camera={{ position: [0, 1.4, CAMERA_START_Z], fov: 45 }}>
-          <color attach="background" args={["#f97316"]} />
+          <Suspense fallback={<color attach="background" args={["#f97316"]} />}>
+            <SunsetBackdrop />
+          </Suspense>
           <fog attach="fog" args={["#f59e0b", 24, Math.abs(sunZ) + 60]} />
           <ambientLight intensity={1.05} />
           <directionalLight position={[0, 8, 6]} intensity={1.7} color="#fff4d6" />
@@ -259,6 +359,7 @@ export default function SceneCanvas({ words }: SceneCanvasProps) {
 
           <CameraRig scrollProgress={travelProgress} words={roadWords} sunZ={sunZ} />
           <Sunset sunZ={sunZ} />
+          <Clouds sunZ={sunZ} />
           <Road words={roadWords} roadLength={roadLength} />
         </Canvas>
       </div>
