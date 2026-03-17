@@ -85,6 +85,7 @@ function Road({
 }) {
   const roadRef = useRef<Mesh>(null);
   const stripeGroupRef = useRef<Group>(null);
+  const roadCenterZ = CAMERA_START_Z - roadLength / 2;
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -106,7 +107,7 @@ function Road({
       <mesh
         ref={roadRef}
         rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, -0.01, -roadLength / 2]}
+        position={[0, -0.01, roadCenterZ]}
       >
         <planeGeometry args={[10, roadLength]} />
         <meshStandardMaterial color="#1f2937" />
@@ -117,7 +118,7 @@ function Road({
           <mesh
             key={index}
             rotation={[-Math.PI / 2, 0, 0]}
-            position={[0, 0, -index * 12]}
+            position={[0, 0, CAMERA_START_Z - index * 12]}
           >
             <planeGeometry args={[0.18, 4.2]} />
             <meshBasicMaterial color="#ffe7a3" />
@@ -125,12 +126,12 @@ function Road({
         ))}
       </group>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6, -0.02, -roadLength / 2]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6, -0.02, roadCenterZ]}>
         <planeGeometry args={[4, roadLength]} />
         <meshStandardMaterial color="#355e3b" />
       </mesh>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[6, -0.02, -roadLength / 2]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[6, -0.02, roadCenterZ]}>
         <planeGeometry args={[4, roadLength]} />
         <meshStandardMaterial color="#355e3b" />
       </mesh>

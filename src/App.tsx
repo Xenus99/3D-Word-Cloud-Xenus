@@ -191,9 +191,6 @@ export default function App() {
 
       <section className="canvas-panel">
         <SceneCanvas words={words} />
-        {words.length === 0 ? (
-          <p className="canvas-empty">Run an analysis to render the word cloud.</p>
-        ) : null}
       </section>
     </main>
   );
