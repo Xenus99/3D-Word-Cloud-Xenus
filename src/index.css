@@ -279,3 +279,41 @@ select {
   box-shadow: 0 20px 60px rgba(37, 56, 88, 0.12);
   backdrop-filter: blur(10px);
 }
+
+.results-list {
+  display: grid;
+  gap: 10px;
+}
+
+.results-empty {
+  margin: 0;
+  color: #4b5563;
+}
+
+.result-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #dbe4ff;
+  border-radius: 14px;
+  padding: 12px;
+  background: #f8fbff;
+}
+
+.result-card__swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.result-card__text {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+}
+
+.result-card__meta {
+  margin: 0;
+  color: #4b5563;
+  font-size: 0.9rem;
+}

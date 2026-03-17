@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import SceneCanvas from "./components/SceneCanvas";
-import { SAMPLE_URLS } from "./data/SampleUrls.ts";
-import { WORDS } from "./data/words";
+import { SAMPLE_URLS } from "./data/SampleUrls";
+import { analyzeArticle } from "./lib/api";
+import type { WordDatum } from "./types/word";
 
 type AnalyzeState = "idle" | "loading" | "success" | "error";
 
@@ -9,14 +10,14 @@ export default function App() {
   const [url, setUrl] = useState(SAMPLE_URLS[0]);
   const [status, setStatus] = useState<AnalyzeState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [resultCount, setResultCount] = useState(0);
+  const [words, setWords] = useState<WordDatum[]>([]);
 
   const helperText = useMemo(() => {
     if (status === "loading") return "Analyzing article...";
     if (status === "error") return errorMessage;
-    if (status === "success") return `Received ${resultCount} words from the analysis pipeline.`;
+    if (status === "success") return `Received ${words.length} words from the backend.`;
     return "Enter an article URL, or choose one of the samples below.";
-  }, [status, errorMessage, resultCount]);
+  }, [status, errorMessage, words.length]);
 
   async function handleAnalyze(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,14 +34,17 @@ export default function App() {
     setErrorMessage("");
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 900));
-
-      // Temporary mock result until backend is connected.
-      setResultCount(WORDS.length);
+      const result = await analyzeArticle(trimmedUrl);
+      setWords(result);
       setStatus("success");
-    } catch {
+    } catch (error) {
       setStatus("error");
-      setErrorMessage("Something went wrong while analyzing the article.");
+      setWords([]);
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while analyzing the article."
+      );
     }
   }
 
@@ -107,6 +111,29 @@ export default function App() {
               aria-live="polite"
             >
               {helperText}
+            </div>
+          </div>
+
+          <div className="panel__section">
+            <h2 className="panel__title">Results</h2>
+
+            <div className="results-list">
+              {words.length === 0 ? (
+                <p className="results-empty">No analyzed words yet.</p>
+              ) : (
+                words.map((word) => (
+                  <article className="result-card" key={word.text}>
+                    <span
+                      className="result-card__swatch"
+                      style={{ backgroundColor: word.color ?? "#3156d3" }}
+                    />
+                    <div>
+                      <h3 className="result-card__text">{word.text}</h3>
+                      <p className="result-card__meta">Weight: {word.weight}</p>
+                    </div>
+                  </article>
+                ))
+              )}
             </div>
           </div>
         </aside>
