@@ -45,6 +45,18 @@ function buildRoadWords(words: WordDatum[]): RoadWord[] {
   });
 }
 
+function getHeatmapColor(weight: number, minWeight: number, maxWeight: number) {
+  if (maxWeight === minWeight) {
+    return "#84cc16";
+  }
+
+  const normalized = (weight - minWeight) / (maxWeight - minWeight);
+  const hue = normalized * 120;
+  const color = new THREE.Color().setHSL(hue / 360, 0.72, 0.32);
+
+  return `#${color.getHexString()}`;
+}
+
 function CameraFacingWord({
   text,
   position,
@@ -73,11 +85,11 @@ function CameraFacingWord({
         anchorX="center"
         anchorY="middle"
         fillOpacity={1}
-        outlineWidth={0.018}
-        outlineBlur={0.012}
-        outlineColor="rgba(255,245,230,0.82)"
-        strokeWidth={0.009}
-        strokeColor="#fff7ed"
+        outlineWidth={0.028}
+        outlineBlur={0.018}
+        outlineColor="rgba(255,255,255,0.95)"
+        strokeWidth={0.01}
+        strokeColor="#ffffff"
       >
         {text}
       </Text>
@@ -95,6 +107,9 @@ function Road({
   const roadRef = useRef<Mesh>(null);
   const stripeGroupRef = useRef<Group>(null);
   const roadCenterZ = CAMERA_START_Z - roadLength / 2;
+  const weights = words.map((word) => word.weight);
+  const maxWeight = weights.length > 0 ? Math.max(...weights) : 1;
+  const minWeight = weights.length > 0 ? Math.min(...weights) : 1;
 
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -163,7 +178,7 @@ function Road({
             key={`${word.text}-${index}`}
             text={word.text}
             position={[word.x, word.y, word.z]}
-            color={word.color ?? "#ffffff"}
+            color={getHeatmapColor(word.weight, minWeight, maxWeight)}
             fontSize={fontSize}
           />
         );

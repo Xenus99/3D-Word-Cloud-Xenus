@@ -9,7 +9,7 @@ type AnalyzeState = "idle" | "loading" | "success" | "error";
 
 const SAMPLE_SOURCES = [
   { label: "BBC", shortLabel: "BBC" },
-  { label: "NYTimes", shortLabel: "T" },
+  { label: "LA Times", shortLabel: "LA" },
   { label: "The Guardian", shortLabel: "G" },
 ];
 
@@ -26,10 +26,8 @@ export default function App() {
     return "Enter an article URL, or choose one of the samples below.";
   }, [status, errorMessage, words.length]);
 
-  async function handleAnalyze(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const trimmedUrl = url.trim();
+  async function runAnalyze(nextUrl: string) {
+    const trimmedUrl = nextUrl.trim();
 
     if (!trimmedUrl) {
       setStatus("error");
@@ -53,6 +51,16 @@ export default function App() {
           : "Something went wrong while analyzing the article."
       );
     }
+  }
+
+  async function handleAnalyze(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await runAnalyze(url);
+  }
+
+  async function handleSampleSelect(sampleUrl: string) {
+    setUrl(sampleUrl);
+    await runAnalyze(sampleUrl);
   }
 
   return (
@@ -86,7 +94,7 @@ export default function App() {
                   key={sampleUrl}
                   type="button"
                   className={`icon-button icon-button--${index}`}
-                  onClick={() => setUrl(sampleUrl)}
+                  onClick={() => void handleSampleSelect(sampleUrl)}
                   aria-label={`Use ${SAMPLE_SOURCES[index].label} sample article`}
                   title={SAMPLE_SOURCES[index].label}
                 >
@@ -97,8 +105,8 @@ export default function App() {
                       <span>C</span>
                     </span>
                   ) : index === 1 ? (
-                    <span className="brand-nytimes" aria-hidden="true">
-                      T
+                    <span className="brand-latimes" aria-hidden="true">
+                      LA
                     </span>
                   ) : (
                     <span className="brand-guardian" aria-hidden="true">
@@ -110,7 +118,6 @@ export default function App() {
             </div>
           </form>
         </div>
-
       </header>
 
       {/* <section className="controls">
@@ -191,6 +198,9 @@ export default function App() {
 
       <section className="canvas-panel">
         <SceneCanvas words={words} />
+        <div className={`status-banner status-banner--${status}`} aria-live="polite">
+          {helperText}
+        </div>
       </section>
     </main>
   );

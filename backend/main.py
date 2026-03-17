@@ -90,12 +90,12 @@ def fetch_article_html(url: str) -> str:
         )
         response.raise_for_status()
     except requests.RequestException as exc:
+        print(f"FETCH ERROR for {url}: {exc}")
         raise HTTPException(
             status_code=400,
-            detail="Failed to fetch the article URL.",
+            detail=f"Failed to fetch the article URL: {exc}",
         ) from exc
 
-    print(f"Fetched article HTML from {url} (text: {response.text})")
     return response.text
 
 
@@ -151,13 +151,13 @@ def analyze_article(payload: AnalyzeRequest):
     html = fetch_article_html(str(payload.url))
     article_text = extract_article_text(html)
 
-    if len(article_text) < 200:
+    if len(article_text) < 80:
         raise HTTPException(
             status_code=422,
             detail="Could not extract enough article text from that URL.",
         )
 
-    words = extract_keywords(article_text)
+    words = extract_keywords(article_text, limit=20)
 
     if not words:
         raise HTTPException(
