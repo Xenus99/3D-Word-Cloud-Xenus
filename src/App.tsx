@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import "./App.css";
 import SceneCanvas from "./components/SceneCanvas";
-import { SAMPLE_URLS } from "./data/sampleUrls";
+import { SAMPLE_URLS } from "./data/SampleUrls";
 import { analyzeArticle } from "./lib/api";
 import type { WordDatum } from "./types/word";
 

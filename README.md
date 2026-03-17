@@ -1,73 +1,95 @@
-# React + TypeScript + Vite
+# 3D-Word-Cloud-Xenus
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interactive news-topic visualization built with React Three Fiber on the frontend and FastAPI on the backend.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Frontend: React, TypeScript, Vite, Three.js, React Three Fiber, Drei
+- Backend: Python, FastAPI, Requests, BeautifulSoup, scikit-learn
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Enter a news article URL or use one of the sample article buttons
+- Send the URL to a FastAPI backend for article fetching and keyword extraction
+- Render extracted keywords as an interactive 3D word scene
+- Show loading, success, and error states in the UI
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+.
+├── backend/
+│   ├── main.py
+│   └── requirements.txt
+├── public/
+├── src/
+├── package.json
+└── run.sh
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Frontend Setup
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
+
+Frontend runs by default at `http://localhost:5173`.
+
+## Backend Setup
+
+Create and activate a Python virtual environment, then install backend dependencies:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload
+```
+
+Backend runs by default at `http://127.0.0.1:8000`.
+
+## Run Both Servers On macOS
+
+Use the root setup script:
+
+```bash
+chmod +x run.sh
+./run.sh
+```
+
+The script:
+
+- installs frontend dependencies with `npm install`
+- creates `.venv` if needed
+- installs backend dependencies
+- starts FastAPI and Vite concurrently
+
+## API
+
+### `POST /analyze`
+
+Request:
+
+```json
+{
+  "url": "https://example.com/article"
+}
+```
+
+Response:
+
+```json
+{
+  "words": [
+    { "text": "Economy", "weight": 40, "color": "#3156d3" }
+  ]
+}
+```
+
+## Notes
+
+- Crawling is intentionally basic and does not handle every publisher edge case.
+- Some sites may block server-side scraping and return `403 Forbidden`.
+- Keyword extraction is currently frequency-based with stop-word filtering.
+- The frontend remaps word appearance in the scene by size, color, and depth.
