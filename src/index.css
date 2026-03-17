@@ -19,7 +19,8 @@ body,
 }
 
 body {
-  min-height: 300vh;
+  min-height: 100vh;
+  overflow: hidden;
 }
 
 canvas {

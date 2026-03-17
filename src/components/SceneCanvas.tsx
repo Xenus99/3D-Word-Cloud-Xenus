@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Group, Mesh } from "three";
 import * as THREE from "three";
 import type { WordDatum } from "../types/word";
@@ -21,6 +21,7 @@ const CAMERA_START_Z = 10;
 const WORD_GAP = 20;
 const SUN_OFFSET = 34;
 const CAMERA_SUN_OFFSET = 12;
+const WHEEL_SENSITIVITY = 0.0007;
 
 function buildRoadWords(words: WordDatum[]): RoadWord[] {
   const sorted = [...words].sort((a, b) => b.weight - a.weight);
@@ -39,31 +40,6 @@ function buildRoadWords(words: WordDatum[]): RoadWord[] {
       z,
     };
   });
-}
-
-function useScrollProgress() {
-  const [progress, setProgress] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-
-      if (maxScroll <= 0) {
-        setProgress(0);
-        return;
-      }
-
-      setProgress(window.scrollY / maxScroll);
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  return progress;
 }
 
 function CameraFacingWord({
@@ -250,7 +226,7 @@ function Sunset({ sunZ }: { sunZ: number }) {
 }
 
 export default function SceneCanvas({ words }: SceneCanvasProps) {
-  const scrollProgress = useScrollProgress();
+  const [travelProgress, setTravelProgress] = useState(0);
   const roadWords = useMemo(() => buildRoadWords(words), [words]);
 
   const lastWordZ =
@@ -258,9 +234,21 @@ export default function SceneCanvas({ words }: SceneCanvasProps) {
   const sunZ = lastWordZ - SUN_OFFSET;
   const roadLength = Math.abs(sunZ) + 80;
 
+  function handleWheel(event: React.WheelEvent<HTMLDivElement>) {
+    event.preventDefault();
+
+    setTravelProgress((current) =>
+      THREE.MathUtils.clamp(
+        current + event.deltaY * WHEEL_SENSITIVITY,
+        0,
+        1
+      )
+    );
+  }
+
   return (
     <section className="scene-shell">
-      <div className="scene-shell__frame">
+      <div className="scene-shell__frame" onWheel={handleWheel}>
         <Canvas camera={{ position: [0, 1.4, CAMERA_START_Z], fov: 45 }}>
           <color attach="background" args={["#f97316"]} />
           <fog attach="fog" args={["#f59e0b", 24, Math.abs(sunZ) + 60]} />
@@ -268,7 +256,7 @@ export default function SceneCanvas({ words }: SceneCanvasProps) {
           <directionalLight position={[0, 8, 6]} intensity={1.7} color="#fff4d6" />
           <directionalLight position={[-4, 3, -10]} intensity={0.55} color="#ff9966" />
 
-          <CameraRig scrollProgress={scrollProgress} words={roadWords} sunZ={sunZ} />
+          <CameraRig scrollProgress={travelProgress} words={roadWords} sunZ={sunZ} />
           <Sunset sunZ={sunZ} />
           <Road words={roadWords} roadLength={roadLength} />
         </Canvas>
