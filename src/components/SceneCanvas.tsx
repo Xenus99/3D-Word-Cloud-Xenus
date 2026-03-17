@@ -2,7 +2,11 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Text } from "@react-three/drei";
 import { useRef } from "react";
 import type { Group } from "three";
-import { WORDS } from "../data/words";
+import type { WordDatum } from "../types/word";
+
+type SceneCanvasProps = {
+  words: WordDatum[];
+};
 
 type WordItemProps = {
   text: string;
@@ -47,9 +51,9 @@ function buildSpherePositions(count: number, radius: number) {
   });
 }
 
-function WordCloud() {
+function WordCloud({ words }: SceneCanvasProps) {
   const groupRef = useRef<Group>(null);
-  const positions = buildSpherePositions(WORDS.length, 2.25);
+  const positions = buildSpherePositions(words.length, 2.25);
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
@@ -60,12 +64,12 @@ function WordCloud() {
 
   return (
     <group ref={groupRef}>
-      {WORDS.map((word, index) => {
+      {words.map((word, index) => {
         const fontSize = 0.18 + word.weight * 0.012;
 
         return (
           <WordItem
-            key={word.text}
+            key={`${word.text}-${index}`}
             text={word.text}
             position={positions[index]}
             color={word.color ?? "#1f2937"}
@@ -77,7 +81,7 @@ function WordCloud() {
   );
 }
 
-export default function SceneCanvas() {
+export default function SceneCanvas({ words }: SceneCanvasProps) {
   return (
     <section className="scene-shell">
       <div className="scene-shell__frame">
@@ -85,7 +89,7 @@ export default function SceneCanvas() {
           <color attach="background" args={["#f7f9ff"]} />
           <ambientLight intensity={1} />
           <directionalLight position={[4, 5, 6]} intensity={1.4} />
-          <WordCloud />
+          {words.length > 0 ? <WordCloud words={words} /> : null}
           <OrbitControls enableDamping />
         </Canvas>
       </div>
