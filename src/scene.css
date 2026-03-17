@@ -1,0 +1,27 @@
+.scene-shell {
+  width: 100%;
+}
+
+.scene-shell__frame {
+  width: 100%;
+  height: calc(100vh - 220px);
+  min-height: 560px;
+  overflow: hidden;
+  border-top: 1px solid rgba(49, 86, 211, 0.15);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 -8px 30px rgba(37, 56, 88, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.scene-shell__frame canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .scene-shell__frame {
+    height: calc(100vh - 260px);
+    min-height: 480px;
+  }
+}

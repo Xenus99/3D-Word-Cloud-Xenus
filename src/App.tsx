@@ -1,10 +1,17 @@
 import { useMemo, useState } from "react";
+import "./App.css";
 import SceneCanvas from "./components/SceneCanvas";
-import { SAMPLE_URLS } from "./data/SampleUrls";
+import { SAMPLE_URLS } from "./data/sampleUrls";
 import { analyzeArticle } from "./lib/api";
 import type { WordDatum } from "./types/word";
 
 type AnalyzeState = "idle" | "loading" | "success" | "error";
+
+const SAMPLE_SOURCES = [
+  { label: "BBC", shortLabel: "BBC" },
+  { label: "NYTimes", shortLabel: "T" },
+  { label: "The Guardian", shortLabel: "G" },
+];
 
 export default function App() {
   const [url, setUrl] = useState(SAMPLE_URLS[0]);
@@ -51,16 +58,63 @@ export default function App() {
   return (
     <main className="app">
       <header className="app__header">
-        <p className="app__eyebrow">News Topic Visualizer</p>
-        <h1 className="app__title">3D Word Cloud</h1>
-        <p className="app__subtitle">
-          Paste a news article URL, send it to the backend, and visualize the
-          extracted topics in 3D.
-        </p>
+        <div className="panel__section panel__section--analyze">
+          <form className="analyze-form" onSubmit={handleAnalyze}>
+            <label className="field field--inline">
+              <span className="field__label">Article URL</span>
+              <input
+                className="field__input"
+                type="url"
+                placeholder="https://example.com/article"
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+              />
+            </label>
+
+            <div className="analyze-actions">
+              <button
+                className="button button--analyze"
+                type="submit"
+                disabled={status === "loading"}
+              >
+                {status === "loading" ? "Analyzing..." : "Analyze"}
+              </button>
+
+              <span className="field__label">Samples:</span>
+              {SAMPLE_URLS.slice(0, 3).map((sampleUrl, index) => (
+                <button
+                  key={sampleUrl}
+                  type="button"
+                  className={`icon-button icon-button--${index}`}
+                  onClick={() => setUrl(sampleUrl)}
+                  aria-label={`Use ${SAMPLE_SOURCES[index].label} sample article`}
+                  title={SAMPLE_SOURCES[index].label}
+                >
+                  {index === 0 ? (
+                    <span className="brand-bbc" aria-hidden="true">
+                      <span>B</span>
+                      <span>B</span>
+                      <span>C</span>
+                    </span>
+                  ) : index === 1 ? (
+                    <span className="brand-nytimes" aria-hidden="true">
+                      T
+                    </span>
+                  ) : (
+                    <span className="brand-guardian" aria-hidden="true">
+                      G
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </form>
+        </div>
+
       </header>
 
-      <section className="workspace">
-        <aside className="panel">
+      {/* <section className="controls">
+        <div className="panel">
           <div className="panel__section">
             <h2 className="panel__title">Analyze Article</h2>
 
@@ -105,11 +159,7 @@ export default function App() {
 
           <div className="panel__section">
             <h2 className="panel__title">Status</h2>
-
-            <div
-              className={`status-card status-card--${status}`}
-              aria-live="polite"
-            >
+            <div className={`status-card status-card--${status}`} aria-live="polite">
               {helperText}
             </div>
           </div>
@@ -136,14 +186,14 @@ export default function App() {
               )}
             </div>
           </div>
-        </aside>
+        </div>
+      </section> */}
 
-        <section className="canvas-panel">
-          <SceneCanvas words={words} />
-        </section>
-        {/* {words.length === 0 ? (
+      <section className="canvas-panel">
+        <SceneCanvas words={words} />
+        {words.length === 0 ? (
           <p className="canvas-empty">Run an analysis to render the word cloud.</p>
-        ) : null} */}
+        ) : null}
       </section>
     </main>
   );
